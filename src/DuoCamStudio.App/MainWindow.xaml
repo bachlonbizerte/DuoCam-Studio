@@ -33,7 +33,7 @@
      <TextBlock Text="Audio: disabled" Foreground="#FFCBD5E1" Margin="0,4,0,0"/>
      <Separator Background="#FF334155" Margin="0,16,0,12"/>
      <TextBlock x:Name="StatusText" Text="Preparing video sources…" TextWrapping="Wrap" Foreground="#FFFBBF24"/>
-     <TextBlock Text="Virtual camera output: not yet integrated" TextWrapping="Wrap" Foreground="#FFFCA5A5" Margin="0,12,0,0"/>
+     <TextBlock Text="Frame bridge: active · shared memory · double buffer\nNative virtual camera: integration pending" TextWrapping="Wrap" Foreground="#FFFBBF24" Margin="0,12,0,0"/>
     </StackPanel></ScrollViewer>
    </Border>
    <Border Grid.Column="1" Background="#FF020617" CornerRadius="12" Padding="10">
