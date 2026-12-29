@@ -30,16 +30,28 @@ public partial class MainWindow : Window
 
     private async Task RefreshCamerasAsync()
     {
-        StatusText.Text = "Scanning camera devices…";
-        var devices = await Task.Run(() => _cameras.Discover());
+        StatusText.Text = "Preparing demo sources and scanning cameras…";
+        var physicalDevices = await Task.Run(() => _cameras.Discover());
+        var devices = new List<CameraDevice>
+        {
+            new(-1, "Demo · Color bars"),
+            new(-2, "Demo · Moving target")
+        };
+        devices.AddRange(physicalDevices);
+
         _loading = true;
         Camera1Combo.ItemsSource = devices;
         Camera2Combo.ItemsSource = devices;
-        Camera1Combo.SelectedItem = devices.FirstOrDefault(d => d.Index == _settings.Camera1Index);
-        Camera2Combo.SelectedItem = devices.FirstOrDefault(d => d.Index == _settings.Camera2Index);
+        Camera1Combo.SelectedItem = devices.FirstOrDefault(d => d.Index == _settings.Camera1Index)
+            ?? devices.First(d => d.Index == -1);
+        Camera2Combo.SelectedItem = devices.FirstOrDefault(d => d.Index == _settings.Camera2Index)
+            ?? devices.First(d => d.Index == -2);
         LayoutCombo.SelectedIndex = Math.Max(0, LayoutIndex(_settings.Layout));
         _loading = false;
-        StatusText.Text = devices.Count == 0 ? "No cameras found. Connect a camera and refresh." : $"Found {devices.Count} camera device(s).";
+
+        StatusText.Text = physicalDevices.Count == 0
+            ? "Demo mode ready. No physical cameras detected."
+            : $"Demo mode ready · {physicalDevices.Count} physical camera(s) detected.";
         OpenSelectedCameras();
         _timer.Start();
     }
@@ -51,9 +63,25 @@ public partial class MainWindow : Window
 
     private void OpenSelectedCameras()
     {
-        _cameras.Close(1); _cameras.Close(2);
-        if (Camera1Combo.SelectedItem is CameraDevice first && !_cameras.Open(1, first.Index)) StatusText.Text = $"Could not open {first.Name}.";
-        if (Camera2Combo.SelectedItem is CameraDevice second && !_cameras.Open(2, second.Index)) StatusText.Text = $"Could not open {second.Name}.";
+        _cameras.Close(1);
+        _cameras.Close(2);
+
+        if (Camera1Combo.SelectedItem is CameraDevice first)
+        {
+            var opened = first.Index < 0
+                ? _cameras.OpenDemo(1, first.Index)
+                : _cameras.Open(1, first.Index);
+            if (!opened) StatusText.Text = $"Could not open {first.Name}.";
+        }
+
+        if (Camera2Combo.SelectedItem is CameraDevice second)
+        {
+            var opened = second.Index < 0
+                ? _cameras.OpenDemo(2, second.Index)
+                : _cameras.Open(2, second.Index);
+            if (!opened) StatusText.Text = $"Could not open {second.Name}.";
+        }
+
         SaveSettings();
     }
 
