@@ -13,6 +13,7 @@ namespace DuoCamStudio.App;
 public partial class MainWindow : Window
 {
     private readonly CameraService _cameras = new();
+    private readonly SharedFramePublisher _framePublisher = new();
     private readonly DispatcherTimer _timer = new() { Interval = TimeSpan.FromMilliseconds(16) };
     private readonly UserSettings _settings = UserSettings.Load();
     private readonly Stopwatch _clock = Stopwatch.StartNew();
@@ -99,6 +100,7 @@ public partial class MainWindow : Window
         using var second = _cameras.TryRead(2, out var s) ? s : null;
         if (first is null && second is null) { EmptyHint.Visibility = Visibility.Visible; return; }
         using var output = Compose(first, second, SelectedLayout(), SelectedPipPosition());
+        _framePublisher.Publish(output);
         PreviewImage.Source = BitmapSourceConverter.ToBitmapSource(output);
         EmptyHint.Visibility = Visibility.Collapsed;
         _frames++;
@@ -179,5 +181,5 @@ public partial class MainWindow : Window
     private void Layout_Changed(object sender, SelectionChangedEventArgs e) { if (!_loading) SaveSettings(); }
     private void PipPosition_Changed(object sender, SelectionChangedEventArgs e) { if (!_loading) SaveSettings(); }
     private async void Refresh_Click(object sender, RoutedEventArgs e) => await RefreshCamerasAsync();
-    private void Window_Closing(object? sender, System.ComponentModel.CancelEventArgs e) { _timer.Stop(); _cameras.Dispose(); }
+    private void Window_Closing(object? sender, System.ComponentModel.CancelEventArgs e) { _timer.Stop(); _cameras.Dispose(); _framePublisher.Dispose(); }
 }
