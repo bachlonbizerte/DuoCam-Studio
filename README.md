@@ -31,7 +31,11 @@ dotnet build DuoCamStudio.sln -c Release
 ## Current implementation status
 The WPF application includes generic camera-index discovery, independent source selection, built-in demo sources, live preview/composition, layout controls, and persisted preferences.
 
-**Virtual camera output is not yet implemented.** It requires a Windows Media Foundation virtual-camera source/registration component and installation/signing considerations. The app must not report a virtual camera as available until that native component is integrated and verified on Windows.
+### Output pipeline status
+
+The app now publishes each composed 1920x1080 BGR24 frame to a named Windows memory-mapped channel (`Local\\DuoCamStudio.VideoFrame.v1`) using a two-slot latest-frame buffer. The publisher runs directly from the OpenCV composition path, before WPF preview conversion. It intentionally drops stale frames rather than queueing them.
+
+**The Windows Media Foundation virtual-camera source is still pending.** The shared-memory bridge alone is not a selectable webcam device. The remaining work is to integrate a Media Foundation COM media source that reads this channel, register its COM host (administrator access is required on Windows 11), start/stop the virtual camera from DuoCam, and verify it in vMix/OBS on a Windows machine. No hardware or vMix/OBS test has been claimed.
 
 ## Project structure
 - src/DuoCamStudio.App — WPF application
