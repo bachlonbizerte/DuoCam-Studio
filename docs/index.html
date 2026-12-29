@@ -12,6 +12,7 @@
 <div class="hint">Les sources sont générées directement dans ton navigateur. Aucun accès caméra, téléchargement ou compte requis.</div>
 <h2 style="margin-top:18px">DISPOSITION</h2>
 <div class="field"><label for="layout">Choisir la composition</label><select id="layout"><option value="pip">Picture in Picture</option><option value="side">Side by Side</option><option value="split">Split 70 / 30</option><option value="one">Source 1 uniquement</option><option value="two">Source 2 uniquement</option><option value="swap">Inverser les sources</option></select></div>
+<div class="field"><label for="pipPosition">Position de la petite caméra (PIP)</label><select id="pipPosition"><option value="tr">En haut à droite</option><option value="tl">En haut à gauche</option><option value="br">En bas à droite</option><option value="bl">En bas à gauche</option><option value="center">Au centre</option></select></div>
 <div class="grid2"><button id="swap">⇄ Inverser</button><button id="pause">Ⅱ Pause</button></div>
 <div class="field" style="margin-top:14px"><label>Résolution simulée</label><div class="muted">1920 × 1080 · 16:9</div></div>
 <div class="field"><label>Fréquence mesurée</label><div id="fps" class="muted">— FPS</div></div>
@@ -31,13 +32,14 @@ function source(type,t,w,h){
  return c;
 }
 function draw(type,x,y,w,h,t){const img=source(type,t,960,540);ctx.drawImage(img,x,y,w,h)}
+function pipRect(){const p=$('pipPosition').value,w=560,h=315,m=40;return p==='tl'?{x:m,y:m,w,h}:p==='br'?{x:1920-w-m,y:1080-h-m,w,h}:p==='bl'?{x:m,y:1080-h-m,w,h}:p==='center'?{x:(1920-w)/2,y:(1080-h)/2,w,h}:{x:1920-w-m,y:m,w,h}}
 function render(now){if(!paused){frame++;const a=$('src1').value,b=$('src2').value,l=$('layout').value;ctx.fillStyle='#000';ctx.fillRect(0,0,1920,1080);
  if(l==='one')draw(a,0,0,1920,1080);
  else if(l==='two')draw(b,0,0,1920,1080);
  else if(l==='side'){draw(a,0,0,960,1080);draw(b,960,0,960,1080)}
  else if(l==='split'){draw(a,0,0,1344,1080);draw(b,1344,0,576,1080)}
- else if(l==='swap'){draw(b,0,0,1920,1080);draw(a,1320,40,560,315);ctx.strokeStyle='white';ctx.lineWidth=5;ctx.strokeRect(1317,37,566,321)}
- else{draw(a,0,0,1920,1080);draw(b,1320,40,560,315);ctx.strokeStyle='white';ctx.lineWidth=5;ctx.strokeRect(1317,37,566,321)}
+ else if(l==='swap'){const p=pipRect();draw(b,0,0,1920,1080);draw(a,p.x,p.y,p.w,p.h);ctx.strokeStyle='white';ctx.lineWidth=5;ctx.strokeRect(p.x-3,p.y-3,p.w+6,p.h+6)}
+ else{const p=pipRect();draw(a,0,0,1920,1080);draw(b,p.x,p.y,p.w,p.h);ctx.strokeStyle='white';ctx.lineWidth=5;ctx.strokeRect(p.x-3,p.y-3,p.w+6,p.h+6)}
  count++;if(now-fpsAt>1000){$('fps').textContent=Math.round(count*1000/(now-fpsAt))+' FPS';count=0;fpsAt=now}
  }requestAnimationFrame(render)}
 $('swap').onclick=()=>{const a=$('src1').value,b=$('src2').value;$('src1').value=b;$('src2').value=a;};
