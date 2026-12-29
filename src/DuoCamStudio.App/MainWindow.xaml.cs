@@ -16,6 +16,7 @@ public partial class MainWindow : Window
     private readonly Stopwatch _clock = Stopwatch.StartNew();
     private long _frames;
     private long _lastFpsTick;
+    private long _framesAtLastTick;
     private bool _loading;
 
     public MainWindow()
@@ -66,7 +67,8 @@ public partial class MainWindow : Window
         var elapsed = _clock.ElapsedMilliseconds;
         if (elapsed - _lastFpsTick >= 1000)
         {
-            FpsText.Text = $"{_frames * 1000.0 / Math.Max(1, elapsed):0} FPS";
+            FpsText.Text = $"{(_frames - _framesAtLastTick) * 1000.0 / Math.Max(1, elapsed - _lastFpsTick):0} FPS";
+            _framesAtLastTick = _frames;
             _lastFpsTick = elapsed;
         }
     }
