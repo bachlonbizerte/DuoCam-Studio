@@ -1,4 +1,4 @@
-name: Windows build
+name: Windows build and installer
 
 on:
   push:
@@ -12,18 +12,44 @@ jobs:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
+
       - name: Setup .NET 8
         uses: actions/setup-dotnet@v4
         with:
           dotnet-version: 8.0.x
+
       - name: Restore
         run: dotnet restore DuoCamStudio.sln
+
       - name: Build
         run: dotnet build DuoCamStudio.sln --configuration Release --no-restore
-      - name: Publish self-contained application
-        run: dotnet publish src/DuoCamStudio.App/DuoCamStudio.App.csproj --configuration Release --runtime win-x64 --self-contained true -p:PublishSingleFile=true -o artifacts/DuoCamStudio-win-x64
-      - name: Upload build
+
+      - name: Publish self-contained application (all runtime dependencies)
+        run: dotnet publish src/DuoCamStudio.App/DuoCamStudio.App.csproj --configuration Release --runtime win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true -o artifacts/DuoCamStudio-win-x64
+
+      - name: Install Inno Setup
+        run: choco install innosetup --yes --no-progress
+
+      - name: Build Windows installer
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force artifacts/installer | Out-Null
+          $compiler = Join-Path $env:ProgramFiles 'Inno Setup 6\ISCC.exe'
+          if (!(Test-Path $compiler)) { $compiler = Join-Path ${env:ProgramFiles(x86)} 'Inno Setup 6\ISCC.exe' }
+          if (!(Test-Path $compiler)) { throw 'Inno Setup compiler not found' }
+          & $compiler installer/DuoCamStudio.iss
+          if ($LASTEXITCODE -ne 0) { throw "Inno Setup failed with exit code $LASTEXITCODE" }
+
+      - name: Upload Windows installer
         uses: actions/upload-artifact@v4
         with:
-          name: DuoCamStudio-win-x64
-          path: artifacts/DuoCamStudio-win-x64
+          name: DuoCamStudio-Setup-win-x64
+          path: artifacts/installer/*.exe
+          if-no-files-found: error
+
+      - name: Upload portable self-contained build
+        uses: actions/upload-artifact@v4
+        with:
+          name: DuoCamStudio-Portable-win-x64
+          path: artifacts/DuoCamStudio-win-x64/**
+          if-no-files-found: error
