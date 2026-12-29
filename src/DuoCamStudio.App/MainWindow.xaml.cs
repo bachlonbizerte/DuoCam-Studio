@@ -47,6 +47,7 @@ public partial class MainWindow : Window
         Camera2Combo.SelectedItem = devices.FirstOrDefault(d => d.Index == _settings.Camera2Index)
             ?? devices.First(d => d.Index == -2);
         LayoutCombo.SelectedIndex = Math.Max(0, LayoutIndex(_settings.Layout));
+        PipPositionCombo.SelectedIndex = PipPositionIndex(_settings.PipPosition);
         _loading = false;
 
         StatusText.Text = physicalDevices.Count == 0
@@ -85,12 +86,19 @@ public partial class MainWindow : Window
         SaveSettings();
     }
 
+    private static int PipPositionIndex(string? position) => position switch
+    {
+        "Top left" => 1, "Bottom right" => 2, "Bottom left" => 3, "Center" => 4, _ => 0
+    };
+
+    private string SelectedPipPosition() => (PipPositionCombo.SelectedItem as ComboBoxItem)?.Content?.ToString() ?? "Top right";
+
     private void RenderTick(object? sender, EventArgs e)
     {
         using var first = _cameras.TryRead(1, out var f) ? f : null;
         using var second = _cameras.TryRead(2, out var s) ? s : null;
         if (first is null && second is null) { EmptyHint.Visibility = Visibility.Visible; return; }
-        using var output = Compose(first, second, SelectedLayout());
+        using var output = Compose(first, second, SelectedLayout(), SelectedPipPosition());
         PreviewImage.Source = BitmapSourceConverter.ToBitmapSource(output);
         EmptyHint.Visibility = Visibility.Collapsed;
         _frames++;
@@ -105,7 +113,7 @@ public partial class MainWindow : Window
 
     private string SelectedLayout() => (LayoutCombo.SelectedItem as ComboBoxItem)?.Content?.ToString() ?? "Picture in Picture";
 
-    private static Mat Compose(Mat? a, Mat? b, string layout)
+    private static Mat Compose(Mat? a, Mat? b, string layout, string pipPosition)
     {
         var canvas = new Mat(new OpenCvSharp.Size(1920, 1080), MatType.CV_8UC3, Scalar.Black);
         var first = layout == "Swap cameras" ? b : a;
@@ -123,10 +131,24 @@ public partial class MainWindow : Window
         else
         {
             DrawFit(canvas, first, new Rect(0, 0, 1920, 1080));
-            DrawFit(canvas, second, new Rect(1320, 40, 560, 315));
-            Cv2.Rectangle(canvas, new Rect(1317, 37, 566, 321), Scalar.White, 3);
+            var pip = PipRectangle(pipPosition);
+            DrawFit(canvas, second, pip);
+            Cv2.Rectangle(canvas, new Rect(pip.X - 3, pip.Y - 3, pip.Width + 6, pip.Height + 6), Scalar.White, 3);
         }
         return canvas;
+    }
+
+    private static Rect PipRectangle(string position)
+    {
+        const int width = 560, height = 315, margin = 40;
+        return position switch
+        {
+            "Top left" => new Rect(margin, margin, width, height),
+            "Bottom right" => new Rect(1920 - width - margin, 1080 - height - margin, width, height),
+            "Bottom left" => new Rect(margin, 1080 - height - margin, width, height),
+            "Center" => new Rect((1920 - width) / 2, (1080 - height) / 2, width, height),
+            _ => new Rect(1920 - width - margin, margin, width, height)
+        };
     }
 
     private static void DrawFit(Mat destination, Mat? source, Rect area)
@@ -148,12 +170,14 @@ public partial class MainWindow : Window
         _settings.Camera1Index = (Camera1Combo.SelectedItem as CameraDevice)?.Index;
         _settings.Camera2Index = (Camera2Combo.SelectedItem as CameraDevice)?.Index;
         _settings.Layout = SelectedLayout();
+        _settings.PipPosition = SelectedPipPosition();
         _settings.Save();
     }
 
     private void Camera1_Changed(object sender, SelectionChangedEventArgs e) { if (!_loading) OpenSelectedCameras(); }
     private void Camera2_Changed(object sender, SelectionChangedEventArgs e) { if (!_loading) OpenSelectedCameras(); }
     private void Layout_Changed(object sender, SelectionChangedEventArgs e) { if (!_loading) SaveSettings(); }
+    private void PipPosition_Changed(object sender, SelectionChangedEventArgs e) { if (!_loading) SaveSettings(); }
     private async void Refresh_Click(object sender, RoutedEventArgs e) => await RefreshCamerasAsync();
     private void Window_Closing(object? sender, System.ComponentModel.CancelEventArgs e) { _timer.Stop(); _cameras.Dispose(); }
 }
