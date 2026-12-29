@@ -5,6 +5,8 @@ using System.Windows.Media.Imaging;
 using OpenCvSharp;
 using OpenCvSharp.WpfExtensions;
 using System.Windows.Threading;
+using Window = System.Windows.Window;
+using Rect = OpenCvSharp.Rect;
 
 namespace DuoCamStudio.App;
 
