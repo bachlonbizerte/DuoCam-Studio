@@ -9,7 +9,16 @@ Windows 11 desktop application for combining two independently selectable camera
 - Live layout selection: Picture-in-Picture, Side-by-Side, Split 70/30, Camera 1, Camera 2, and Swap
 - 1920x1080 composition target at 60 FPS
 - No audio
-- Device reconnect detection and saved configuration
+- Saved configuration
+
+## Demo mode (no webcams required)
+The source selectors include two built-in synthetic sources:
+- **Demo · Color bars** — static broadcast color bars with a DuoCam test slate.
+- **Demo · Moving target** — animated target and grid for checking motion and preview updates.
+
+Select either demo source independently for Camera 1 and Camera 2. You can use the two different demos together, or select the same demo in both slots. All six composition layouts can be tested without connecting physical cameras.
+
+The demo sources are generated locally by OpenCV; they do not require internet access once the application is installed. The displayed FPS is the observed preview rate, not a guarantee of 60 FPS.
 
 ## Build
 Open DuoCamStudio.sln in Visual Studio 2022 (or later) on Windows 11 with the .NET 8 desktop development workload.
@@ -20,7 +29,7 @@ dotnet build DuoCamStudio.sln -c Release
 ```
 
 ## Current implementation status
-The initial repository foundation includes the WPF application, generic camera-index discovery, independent source selection, live preview/composition, layout controls, and persisted preferences.
+The WPF application includes generic camera-index discovery, independent source selection, built-in demo sources, live preview/composition, layout controls, and persisted preferences.
 
 **Virtual camera output is not yet implemented.** It requires a Windows Media Foundation virtual-camera source/registration component and installation/signing considerations. The app must not report a virtual camera as available until that native component is integrated and verified on Windows.
 
