@@ -10,7 +10,7 @@ AppVersion={#MyAppVersion}
 AppPublisher={#MyAppPublisher}
 DefaultDirName={autopf}\DuoCam Studio
 DefaultGroupName={#MyAppName}
-OutputDir=..\\artifacts\installer
+OutputDir=..\\artifacts\\installer
 OutputBaseFilename=DuoCamStudio-Setup-{#MyAppVersion}-win-x64
 Compression=lzma2
 SolidCompression=yes
@@ -27,7 +27,7 @@ Name: "french"; MessagesFile: "compiler:Languages\French.isl"
 Name: "desktopicon"; Description: "Create a desktop shortcut"; GroupDescription: "Additional shortcuts:"; Flags: unchecked
 
 [Files]
-Source: "..\\artifacts\DuoCamStudio-win-x64\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
+Source: "..\\artifacts\\DuoCamStudio-win-x64\\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
 
 [Icons]
 Name: "{group}\DuoCam Studio"; Filename: "{app}\{#MyAppExeName}"
