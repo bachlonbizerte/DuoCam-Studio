@@ -22,8 +22,9 @@
 <script>
 const canvas=document.getElementById('view'),ctx=canvas.getContext('2d'),$=id=>document.getElementById(id);
 let frame=0,paused=false,last=performance.now(),count=0,fpsAt=last;
+const sourceCanvases=new Map();
 function source(type,t,w,h){
- const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');
+ let c=sourceCanvases.get(type);if(!c){c=document.createElement('canvas');c.width=w;c.height=h;sourceCanvases.set(type,c)}const g=c.getContext('2d');
  if(type==='bars'){const colors=['#fff','#ff0','#0ff','#0f0','#f0f','#f00','#000'];colors.forEach((v,i)=>{g.fillStyle=v;g.fillRect(i*w/colors.length,0,w/colors.length+1,h*.66)});g.fillStyle='#172033';g.fillRect(0,h*.66,w,h*.34);g.fillStyle='white';g.font='bold 34px system-ui';g.fillText('DUOCAM · COLOR BARS',32,h*.82);g.font='22px system-ui';g.fillText('SOURCE TEST 01',32,h*.91)}
  else if(type==='gradient'){const gr=g.createLinearGradient(0,0,w,h);gr.addColorStop(0,'#0ea5e9');gr.addColorStop(.5,'#7c3aed');gr.addColorStop(1,'#ec4899');g.fillStyle=gr;g.fillRect(0,0,w,h);g.fillStyle='white';g.font='bold 38px system-ui';g.fillText('GRADIENT SOURCE',32,62)}
  else {g.fillStyle='#101d32';g.fillRect(0,0,w,h);g.strokeStyle='#34465f';g.lineWidth=2;for(let x=0;x<w;x+=80){g.beginPath();g.moveTo(x,0);g.lineTo(x,h);g.stroke()}for(let y=0;y<h;y+=80){g.beginPath();g.moveTo(0,y);g.lineTo(w,y);g.stroke()}const x=100+(t*7%(w-200)),y=h/2+Math.sin(t/18)*h*.24;g.fillStyle='#fb923c';g.beginPath();g.arc(x,y,Math.min(w,h)*.09,0,Math.PI*2);g.fill();g.strokeStyle='white';g.lineWidth=5;g.beginPath();g.arc(x,y,Math.min(w,h)*.105,0,Math.PI*2);g.stroke();g.beginPath();g.moveTo(x-130,y);g.lineTo(x+130,y);g.moveTo(x,y-130);g.lineTo(x,y+130);g.stroke();g.fillStyle='white';g.font='bold 30px system-ui';g.fillText('MOVING TARGET · SOURCE 02',30,55)}
@@ -39,7 +40,7 @@ function render(now){if(!paused){frame++;const a=$('src1').value,b=$('src2').val
  else{draw(a,0,0,1920,1080);draw(b,1320,40,560,315);ctx.strokeStyle='white';ctx.lineWidth=5;ctx.strokeRect(1317,37,566,321)}
  count++;if(now-fpsAt>1000){$('fps').textContent=Math.round(count*1000/(now-fpsAt))+' FPS';count=0;fpsAt=now}
  }requestAnimationFrame(render)}
-$('swap').onclick=()=>{$('src1').value=[$('src2').value,$('src2').value][0];const a=$('src1').value;$('src1').value=$('src2').value;$('src2').value=a;};
+$('swap').onclick=()=>{const a=$('src1').value,b=$('src2').value;$('src1').value=b;$('src2').value=a;};
 $('pause').onclick=()=>{paused=!paused;$('pause').textContent=paused?'▶ Reprendre':'Ⅱ Pause';$('status').textContent=paused?'Simulation en pause':'Simulation active'};
 requestAnimationFrame(render);
 </script></body></html>
