@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0b1120"><title>DuoCam Studio — Web Demo</title>
+<style>
+:root{color-scheme:dark;font-family:Inter,system-ui,Segoe UI,sans-serif;background:#0b1120;color:#f8fafc}*{box-sizing:border-box}body{margin:0;padding:18px}.app{max-width:1200px;margin:auto}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px}.eyebrow{color:#7dd3fc;font-size:12px;letter-spacing:.14em;font-weight:700}.title{font-size:clamp(22px,4vw,30px);font-weight:800;margin:4px 0}.sub,.muted{color:#94a3b8}.tag{border:1px solid #1e3a5f;color:#7dd3fc;border-radius:99px;padding:7px 10px;font-size:12px}.layout{display:grid;grid-template-columns:280px 1fr;gap:14px}.panel,.screen{background:#172033;border:1px solid #263449;border-radius:14px;padding:16px}.panel h2{font-size:13px;letter-spacing:.08em;margin:0 0 12px;color:#cbd5e1}.field{margin-bottom:14px}label{display:block;color:#94a3b8;font-size:12px;margin-bottom:6px}select,button{font:inherit;border-radius:9px;border:1px solid #334155;padding:11px;background:#0f172a;color:#f8fafc;width:100%}button{background:#2563eb;border:0;font-weight:700;cursor:pointer}button:active{transform:scale(.99)}.hint{font-size:12px;line-height:1.5;color:#cbd5e1;background:#0f2740;padding:11px;border-radius:9px}.screen{background:#020617;display:flex;flex-direction:column;justify-content:center;min-width:0}.preview{width:100%;aspect-ratio:16/9;display:block;background:#000;border-radius:8px}.screenfoot{display:flex;justify-content:space-between;gap:8px;margin-top:10px;color:#94a3b8;font-size:12px}.foot{color:#64748b;font-size:12px;margin:14px 2px}.warn{color:#fbbf24}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}.grid2 button{background:#1e293b;font-size:12px;padding:9px}.grid2 button.active{background:#1d4ed8}@media(max-width:760px){body{padding:12px}.layout{grid-template-columns:1fr}.top{align-items:flex-start}.screen{padding:9px}.panel{padding:14px}}
+</style></head>
+<body><main class="app">
+<header class="top"><div><div class="eyebrow">DUOCAM STUDIO</div><div class="title">Web Demo</div><div class="sub">Compositor vidéo à deux sources · Simulation navigateur</div></div><span class="tag">TEST SANS WEBCAM</span></header>
+<div class="layout"><aside class="panel">
+<h2>SOURCES VIDÉO</h2>
+<div class="field"><label for="src1">Source 1</label><select id="src1"><option value="bars">Demo · Color bars</option><option value="target">Demo · Moving target</option><option value="gradient">Demo · Gradient</option></select></div>
+<div class="field"><label for="src2">Source 2</label><select id="src2"><option value="target">Demo · Moving target</option><option value="bars">Demo · Color bars</option><option value="gradient">Demo · Gradient</option></select></div>
+<div class="hint">Les sources sont générées directement dans ton navigateur. Aucun accès caméra, téléchargement ou compte requis.</div>
+<h2 style="margin-top:18px">DISPOSITION</h2>
+<div class="field"><label for="layout">Choisir la composition</label><select id="layout"><option value="pip">Picture in Picture</option><option value="side">Side by Side</option><option value="split">Split 70 / 30</option><option value="one">Source 1 uniquement</option><option value="two">Source 2 uniquement</option><option value="swap">Inverser les sources</option></select></div>
+<div class="grid2"><button id="swap">⇄ Inverser</button><button id="pause">Ⅱ Pause</button></div>
+<div class="field" style="margin-top:14px"><label>Résolution simulée</label><div class="muted">1920 × 1080 · 16:9</div></div>
+<div class="field"><label>Fréquence mesurée</label><div id="fps" class="muted">— FPS</div></div>
+</aside>
+<section class="screen"><canvas id="view" class="preview" width="1920" height="1080"></canvas><div class="screenfoot"><span id="status">Simulation active</span><span>Vidéo uniquement · Sans audio</span></div></section></div>
+<div class="foot">Cette page teste l'interface de composition et les dispositions. Elle ne remplace pas la compilation Windows, les tests de webcams réelles ni une sortie caméra virtuelle pour OBS/vMix.</div>
+</main>
+<script>
+const canvas=document.getElementById('view'),ctx=canvas.getContext('2d'),$=id=>document.getElementById(id);
+let frame=0,paused=false,last=performance.now(),count=0,fpsAt=last;
+const sourceCanvases=new Map();
+function source(type,t,w,h){
+ let c=sourceCanvases.get(type);if(!c){c=document.createElement('canvas');c.width=w;c.height=h;sourceCanvases.set(type,c)}const g=c.getContext('2d');
+ if(type==='bars'){const colors=['#fff','#ff0','#0ff','#0f0','#f0f','#f00','#000'];colors.forEach((v,i)=>{g.fillStyle=v;g.fillRect(i*w/colors.length,0,w/colors.length+1,h*.66)});g.fillStyle='#172033';g.fillRect(0,h*.66,w,h*.34);g.fillStyle='white';g.font='bold 34px system-ui';g.fillText('DUOCAM · COLOR BARS',32,h*.82);g.font='22px system-ui';g.fillText('SOURCE TEST 01',32,h*.91)}
+ else if(type==='gradient'){const gr=g.createLinearGradient(0,0,w,h);gr.addColorStop(0,'#0ea5e9');gr.addColorStop(.5,'#7c3aed');gr.addColorStop(1,'#ec4899');g.fillStyle=gr;g.fillRect(0,0,w,h);g.fillStyle='white';g.font='bold 38px system-ui';g.fillText('GRADIENT SOURCE',32,62)}
+ else {g.fillStyle='#101d32';g.fillRect(0,0,w,h);g.strokeStyle='#34465f';g.lineWidth=2;for(let x=0;x<w;x+=80){g.beginPath();g.moveTo(x,0);g.lineTo(x,h);g.stroke()}for(let y=0;y<h;y+=80){g.beginPath();g.moveTo(0,y);g.lineTo(w,y);g.stroke()}const x=100+(t*7%(w-200)),y=h/2+Math.sin(t/18)*h*.24;g.fillStyle='#fb923c';g.beginPath();g.arc(x,y,Math.min(w,h)*.09,0,Math.PI*2);g.fill();g.strokeStyle='white';g.lineWidth=5;g.beginPath();g.arc(x,y,Math.min(w,h)*.105,0,Math.PI*2);g.stroke();g.beginPath();g.moveTo(x-130,y);g.lineTo(x+130,y);g.moveTo(x,y-130);g.lineTo(x,y+130);g.stroke();g.fillStyle='white';g.font='bold 30px system-ui';g.fillText('MOVING TARGET · SOURCE 02',30,55)}
+ return c;
+}
+function draw(type,x,y,w,h,t){const img=source(type,t,960,540);ctx.drawImage(img,x,y,w,h)}
+function render(now){if(!paused){frame++;const a=$('src1').value,b=$('src2').value,l=$('layout').value;ctx.fillStyle='#000';ctx.fillRect(0,0,1920,1080);
+ if(l==='one')draw(a,0,0,1920,1080);
+ else if(l==='two')draw(b,0,0,1920,1080);
+ else if(l==='side'){draw(a,0,0,960,1080);draw(b,960,0,960,1080)}
+ else if(l==='split'){draw(a,0,0,1344,1080);draw(b,1344,0,576,1080)}
+ else if(l==='swap'){draw(b,0,0,1920,1080);draw(a,1320,40,560,315);ctx.strokeStyle='white';ctx.lineWidth=5;ctx.strokeRect(1317,37,566,321)}
+ else{draw(a,0,0,1920,1080);draw(b,1320,40,560,315);ctx.strokeStyle='white';ctx.lineWidth=5;ctx.strokeRect(1317,37,566,321)}
+ count++;if(now-fpsAt>1000){$('fps').textContent=Math.round(count*1000/(now-fpsAt))+' FPS';count=0;fpsAt=now}
+ }requestAnimationFrame(render)}
+$('swap').onclick=()=>{const a=$('src1').value,b=$('src2').value;$('src1').value=b;$('src2').value=a;};
+$('pause').onclick=()=>{paused=!paused;$('pause').textContent=paused?'▶ Reprendre':'Ⅱ Pause';$('status').textContent=paused?'Simulation en pause':'Simulation active'};
+requestAnimationFrame(render);
+</script></body></html>
