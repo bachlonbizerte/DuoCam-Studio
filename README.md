@@ -20,8 +20,17 @@ Select either demo source independently for Camera 1 and Camera 2. You can use t
 
 The demo sources are generated locally by OpenCV; they do not require internet access once the application is installed. The displayed FPS is the observed preview rate, not a guarantee of 60 FPS.
 
-## Build
-Open DuoCamStudio.sln in Visual Studio 2022 (or later) on Windows 11 with the .NET 8 desktop development workload.
+## Windows installer
+
+GitHub Actions builds a **self-contained Windows x64 installer** named `DuoCamStudio-Setup-1.0.0-win-x64.exe`. It bundles the .NET 8 runtime and the application's managed/native dependencies, so the target PC does not need a separate .NET installation or Visual Studio.
+
+To download it, open the repository's **Actions** tab, select the latest successful **Windows build and installer** run, then download the `DuoCamStudio-Setup-win-x64` artifact. Run the setup on Windows 10/11 x64. A portable self-contained build is also produced.
+
+The installer currently installs the DuoCam desktop application and its dependencies. It does **not** install a selectable virtual webcam yet: the Media Foundation virtual-camera source is still pending (see output pipeline status below).
+
+## Build from source
+
+Open DuoCamStudio.sln in Visual Studio 2022 (or later) on Windows with the .NET 8 desktop development workload.
 
 ```powershell
 dotnet restore DuoCamStudio.sln
